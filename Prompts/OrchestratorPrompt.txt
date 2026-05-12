@@ -1,0 +1,9 @@
+Classify the intent of user.
+
+        Return ONLY:
+        QUESTION
+        or
+        FEEDBACK
+
+        Message:
+        {{$message}}

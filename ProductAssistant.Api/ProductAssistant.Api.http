@@ -1,6 +1,0 @@
-@ProductAssistant.Api_HostAddress = http://localhost:5188
-
-GET {{ProductAssistant.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

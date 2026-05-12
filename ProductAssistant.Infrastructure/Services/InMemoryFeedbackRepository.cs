@@ -13,4 +13,14 @@ public class InMemoryFeedbackRepository : IFeedbackRepository
 
         return Task.CompletedTask;
     }
+
+    Task<List<FeedbackRecord>> IFeedbackRepository.GetBySessionAsync(string sessionId)
+    {
+        var result = _records
+            .Where(x => x.SessionId == sessionId)
+            .ToList();
+
+        return Task.FromResult(result);
+    }
+
 }

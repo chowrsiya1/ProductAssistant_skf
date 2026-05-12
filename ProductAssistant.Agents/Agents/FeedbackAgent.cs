@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
 
@@ -6,33 +8,68 @@ namespace ProductAssistant.Agents.Agents;
 public class FeedbackAgent
 {
     private readonly Kernel _kernel;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<FeedbackAgent> _logger;
 
-    public FeedbackAgent(Kernel kernel)
+    public FeedbackAgent(
+        Kernel kernel,
+        IConfiguration configuration,
+        ILogger<FeedbackAgent> logger)
     {
         _kernel = kernel;
+        _configuration = configuration;
+        _logger = logger;
     }
 
     public async Task<string> HandleAsync(
         string sessionId,
         string message)
     {
-        var prompt =
-        $$"""
-        You are a feedback assistant. Detect corrections, feedback, notes.Use plugins to save feedback.
-        Confirm politely.
-        SessionId: {{sessionId}}
-        User Message:
-        {{message}}
-        """;
+        // =========================================
+        // LOAD PROMPT FILE
+        // =========================================
 
-        var settings = new OpenAIPromptExecutionSettings
+        var promptPath = _configuration["PROMPTS:FEEDBACK"];
+
+        if (string.IsNullOrWhiteSpace(promptPath))
+        {
+            throw new Exception(
+                "PROMPTS:FEEDBACK configuration missing");
+        }
+
+        if (!File.Exists(promptPath))
+        {
+            throw new FileNotFoundException(
+                $"Prompt file not found: {promptPath}");
+        }
+
+        var prompt = await File.ReadAllTextAsync(promptPath);
+
+        // =========================================
+        // PROMPT SETTINGS
+        // =========================================
+
+        var arguments = new KernelArguments(
+            new OpenAIPromptExecutionSettings
             {
-                ToolCallBehavior = ToolCallBehavior.AutoInvokeKernelFunctions
-            };
+                FunctionChoiceBehavior =  FunctionChoiceBehavior.Auto()
+            })
+        {
+            ["sessionId"] = sessionId,
+            ["message"] = message
+        };
+
+        // =========================================
+        // EXECUTE PROMPT
+        // =========================================
+
+        _logger.LogInformation(
+            "Executing FeedbackAgent for session: {SessionId}",
+            sessionId);
 
         var result = await _kernel.InvokePromptAsync(
             prompt,
-            new(settings));
+            arguments);
 
         return result.ToString();
     }

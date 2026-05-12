@@ -19,20 +19,15 @@ A lightweight Agentic AI system built with **.NET + Microsoft Semantic Kernel** 
 
 ## 🧱 Architecture
 
-API Layer (ChatController)
+Azure Function HTTP Trigger
         ↓
-Orchestrator Agent (routes request)
+Orchestrator Agent
         ↓
- ┌───────────────────────┐
- │ Q&A Agent             │
- │ Feedback Agent        │
- └───────────────────────┘
+Q&A / Feedback Agents
         ↓
-Semantic Kernel (Function Calling)
+Semantic Kernel Plugins
         ↓
-Datasheet Repository (JSON Loader)
-        ↓
-Local JSON Files (/Datasheets)
+Datasheet Repository / Cache / Feedback Store
 
 ---
 
@@ -59,6 +54,8 @@ ProductAssistant
     |
 please check folder structure for more overview.
 
+### Prompts 
+for agents like FeedbackAgent, OrchestratorAgent and QaAgnet  prompts are in root directory i.e. Prompts and the path configured into local.setting.json 
 ---
 
 ## ⚙️ Prerequisites
@@ -100,3 +97,30 @@ step 4 : go to terminal and build apps using 'dotnet build' command
 step 5 : run the program with following below command respectively
     1.cd ProductAssistant.api
     2.'dotnet run'
+
+
+### Output Screen shot
+
+1. Request input 
+![alt text](image.png)
+and answer
+
+![alt text](image-1.png)
+
+2. Followup request
+
+![alt text](image-2.png)
+
+3. Feedback 
+![alt text](image-3.png)
+
+4. NotFound
+![alt text](image-4.png)
+
+5. Request input for data from another json and for athor product
+
+![alt text](image-5.png)
+
+6. A general feedback
+
+![alt text](image-6.png)

@@ -17,53 +17,41 @@ public class DatasheetPlugin
         _stateService = stateService;
     }
 
-    [KernelFunction, Description("Fetch product attribute (e.g., Width, Diameter, Bore) for a given product designation from datasheet")]
-    public async Task<string> FindProductAttribute(  string sessionId,
-        string designation,
-        string attribute)
+   [KernelFunction]
+    public async Task<string> GetProductData(string sessionId, string designation)
     {
-    _logger.LogInformation(
-        "PLUGIN CALLED -> sessionId: {SessionId}, designation: {Designation}, attribute: {Attribute}",
-        sessionId,
-        designation,
-        attribute);
+        _logger.LogInformation(
+            "PLUGIN CALLED -> sessionId: {SessionId}, designation: {Designation}",
+            sessionId,
+            designation);
 
-    var result =
-        await _repository.FindAttributeAsync(designation,attribute);
+        if (string.IsNullOrWhiteSpace(designation))
+            return "NOT_FOUND";
 
-    if (string.IsNullOrWhiteSpace(result))
-    {
-        _logger.LogWarning(
-            "No result found for designation: {Designation}, attribute: {Attribute}",
-            designation,
-            attribute);
+        var result = await _repository.GetProductJsonAsync(designation);
 
-        return $"Sorry, I can’t find '{attribute}' information for '{designation}'. Please try another designation or attribute.";
-    }
-    //  Safety filter (prevents prompt leakage injection)
-    if (result != null &&
-        (result.Contains("system", StringComparison.OrdinalIgnoreCase) ||
-         result.Contains("prompt", StringComparison.OrdinalIgnoreCase)))
-    {
-        return "NOT_FOUND";
-    }
-    // GET EXISTING STATE
-    var state =  await _stateService.GetAsync(sessionId);
+        if (string.IsNullOrWhiteSpace(result))
+        {
+            _logger.LogWarning("No product found for: {Designation}", designation);
+            return "NOT_FOUND";
+        }
 
-    // UPDATE STATE
-    state.LastDesignation = designation;
 
-    state.LastAttribute = attribute;
+        // Get state
+        var state = await _stateService.GetAsync(sessionId);
+                    
 
-    state.LastAnswer = result;
+        // Update state
+        state.LastDesignation = designation;
+        state.LastAnswer = result;
 
-    // SAVE STATE
-    await _stateService.SaveAsync(state);
+        await _stateService.SaveAsync(state);
 
-    _logger.LogInformation(
-        "Conversation state saved for session: {SessionId}",
-        sessionId);
+        _logger.LogInformation(
+            "State updated for session: {SessionId}",
+            sessionId);
 
-    return $"The {attribute} of {designation} is {result}.";
+        //return ONLY JSON to LLM
+        return result;
     }
 }

@@ -1,29 +1,45 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using ProductAssistant.Application.Interfaces;
 using ProductAssistant.Domain.Entities;
 
-namespace ProductAssistant.Agents.Plugins;
-
 public class FeedbackPlugin
 {
-    private readonly IFeedbackRepository _repository;
-
-    public FeedbackPlugin(
-        IFeedbackRepository repository)
+    private readonly IFeedbackRepository _feedbackRepo;
+private readonly ILogger<FeedbackPlugin> _logger;
+    public FeedbackPlugin(IFeedbackRepository feedbackRepo, ILogger<FeedbackPlugin> logger)
     {
-        _repository = repository;
+        _feedbackRepo = feedbackRepo;
+        _logger = logger;
     }
 
     [KernelFunction]
-    public async Task SaveFeedback(string sessionId, string product, string attribute,string feedback)
+    public async Task<string> SaveFeedback( string sessionId,string message,string? designation = null,
+        string? attribute = null, string type = "general")
     {
-        await _repository.SaveAsync(new FeedbackRecord
+        var feedback = new FeedbackRecord
         {
-            SessionId = sessionId,
-            ProductDesignation = product,
+            SessionId = sessionId,            
+            Designation = designation,            
             Attribute = attribute,
-            FeedbackText = feedback,
-            CreatedAt = DateTime.UtcNow
-        });
+            FeedbackText = message,
+            Type = type
+        };
+
+        await _feedbackRepo.SaveAsync(feedback);
+        _logger.LogInformation("Feedback saved successfully");
+        return "Feedback saved successfully";
+    }
+
+    [KernelFunction]
+    public async Task<string> GetSessionFeedback(string sessionId)
+    {
+        var data = await _feedbackRepo.GetBySessionAsync(sessionId);
+
+        if (!data.Any())
+            return "No feedback found";
+
+        return string.Join("\n",
+            data.Select(x =>   $"{x.Designation}-{x.Attribute}: {x.FeedbackText}"));
     }
 }
