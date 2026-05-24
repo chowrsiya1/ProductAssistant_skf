@@ -41,9 +41,8 @@ builder.Services.AddSingleton<QaAgent>();
 builder.Services.AddSingleton<OrchestratorAgent>();
 builder.Services.AddSingleton<FeedbackAgent>();
 
-// ========================================
+
 // SEMANTIC KERNEL
-// ========================================
 
 builder.Services.AddSingleton<Kernel>(sp =>
 {
@@ -85,9 +84,8 @@ builder.Services.AddSingleton<Kernel>(sp =>
 });
 
 
-// ========================================
+
 // BUILD
-// ========================================
 
 var app = builder.Build();
 

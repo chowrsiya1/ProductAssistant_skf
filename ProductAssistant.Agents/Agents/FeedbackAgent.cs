@@ -25,10 +25,8 @@ public class FeedbackAgent
         string sessionId,
         string message)
     {
-        // =========================================
+        
         // LOAD PROMPT FILE
-        // =========================================
-
         var promptPath = _configuration["PROMPTS:FEEDBACK"];
 
         if (string.IsNullOrWhiteSpace(promptPath))
@@ -45,9 +43,8 @@ public class FeedbackAgent
 
         var prompt = await File.ReadAllTextAsync(promptPath);
 
-        // =========================================
-        // PROMPT SETTINGS
-        // =========================================
+        
+        // PROMPT SETTINGS       
 
         var arguments = new KernelArguments(
             new OpenAIPromptExecutionSettings
@@ -59,9 +56,8 @@ public class FeedbackAgent
             ["message"] = message
         };
 
-        // =========================================
-        // EXECUTE PROMPT
-        // =========================================
+        
+        // EXECUTE PROMPT       
 
         _logger.LogInformation(
             "Executing FeedbackAgent for session: {SessionId}",

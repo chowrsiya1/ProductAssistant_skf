@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ProductAssistant.Application\ProductAssistant.Application.csproj" />
-    <ProjectReference Include="..\ProductAssistant.Domain\productAssistant.domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -31,9 +31,8 @@ public class QaAgent
         string sessionId,
         string message)
     {
-        // =========================================
-        // GET EXISTING STATE
-        // =========================================
+      
+        // GET EXISTING STATE        
 
         var state = await _stateService.GetAsync(sessionId);
 
@@ -75,9 +74,8 @@ public class QaAgent
 
         var prompt = await File.ReadAllTextAsync(promptPath);
 
-        // =========================================
-        // KERNEL ARGUMENTS
-        // =========================================
+        
+        // KERNEL ARGUMENTS    
 
         var arguments = new KernelArguments(
             new OpenAIPromptExecutionSettings
@@ -117,10 +115,8 @@ public class QaAgent
 
         await _stateService.SaveAsync(state);
 
-        // =========================================
-        // RETURN
-        // =========================================
-
+       
+        // RETURN  
         return answer;
     }
 }

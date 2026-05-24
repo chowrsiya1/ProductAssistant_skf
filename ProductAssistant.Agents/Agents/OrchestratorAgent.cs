@@ -67,10 +67,8 @@ public class OrchestratorAgent
             ["message"] = message
         };
 
-        // =========================================
+        
         // CLASSIFY INTENT
-        // =========================================
-
         _logger.LogInformation(
             "Classifying intent for session: {SessionId}",
             sessionId);
@@ -87,9 +85,8 @@ public class OrchestratorAgent
             "Detected intent: {Intent}",
             intent);
 
-        // =========================================
-        // ROUTE TO FEEDBACK AGENT
-        // =========================================
+    
+        // ROUTE TO FEEDBACK AGENT        
 
         if (intent.Contains("FEEDBACK"))
         {
@@ -98,10 +95,9 @@ public class OrchestratorAgent
                 message);
         }
 
-        // =========================================
+       
         // DEFAULT ROUTE TO QA AGENT
-        // =========================================
-
+       
         return await _qaAgent.AskAsync(
             sessionId,
             message);
